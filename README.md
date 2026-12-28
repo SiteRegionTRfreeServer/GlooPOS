@@ -43,6 +43,15 @@ To install or remove automatic login startup:
 
 The existing main.py remains the standalone TRfree Pulse application.
 
+## Build a macOS application bundle
+
+Run the build script from the repository directory:
+
+    chmod +x build_macos.sh
+    ./build_macos.sh
+
+The unsigned application bundle is created at dist/TRfree Desktop.app. It is not signed or notarized, so Gatekeeper may require the user to approve opening it.
+
 ## Keyboard shortcuts
 
 - Control + Space: open TRfree Launcher.

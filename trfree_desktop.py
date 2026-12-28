@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import csv
 import json
 import os
 import platform
@@ -18,7 +19,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QGridLayout, QStackedWidget, QLineEdit,
     QListWidget, QListWidgetItem, QDialog, QFormLayout, QComboBox,
     QSpinBox, QCheckBox, QMessageBox, QTableWidget, QTableWidgetItem,
-    QHeaderView
+    QHeaderView, QFileDialog
 )
 
 APP_NAME = "TRfree Desktop"
@@ -178,8 +179,11 @@ class PulsePage(QWidget):
         process_button.clicked.connect(self.show_processes)
         refresh_button = QPushButton("Aggiorna")
         refresh_button.clicked.connect(self.refresh)
+        export_button = QPushButton("Esporta CSV")
+        export_button.clicked.connect(self.export_csv)
         actions.addWidget(process_button)
         actions.addWidget(refresh_button)
+        actions.addWidget(export_button)
         actions.addStretch()
         layout.addLayout(actions)
         layout.addStretch()
@@ -210,6 +214,24 @@ class PulsePage(QWidget):
             self.check_alerts(cpu, ram.percent)
         except (OSError, psutil.Error) as exc:
             self.status.setText(f"● ERRORE: {exc}")
+
+    def export_csv(self):
+        if not self.history:
+            QMessageBox.information(self, "TRfree Pulse", "Non ci sono ancora campioni da esportare.")
+            return
+        filename = f"trfree-pulse-{datetime.now():%Y%m%d-%H%M%S}.csv"
+        path, _ = QFileDialog.getSaveFileName(self, "Esporta telemetria", filename, "CSV (*.csv)")
+        if not path:
+            return
+        try:
+            with open(path, "w", newline="", encoding="utf-8") as handle:
+                writer = csv.writer(handle)
+                writer.writerow(["datetime", "cpu_percent", "memory_percent", "disk_percent",
+                                 "network_sent_bytes_per_second", "network_received_bytes_per_second"])
+                writer.writerows(self.history)
+            QMessageBox.information(self, "TRfree Pulse", f"Esportati {len(self.history)} campioni.")
+        except OSError as exc:
+            QMessageBox.critical(self, "Esportazione CSV", str(exc))
 
     def check_alerts(self, cpu, memory):
         if not self.settings.get("alerts_enabled", True):
@@ -268,6 +290,26 @@ class LauncherDialog(QDialog):
         ("Monitoraggio Attività", "Activity Monitor"), ("TRfree Pulse", "__pulse__")
     ]
 
+    @classmethod
+    def available_apps(cls):
+        apps = list(cls.APPS)
+        known = {command.lower() for _, command in apps}
+        if sys.platform == "darwin":
+            roots = [Path("/Applications"), Path("/System/Applications"), Path.home() / "Applications"]
+            for root in roots:
+                if not root.exists():
+                    continue
+                try:
+                    candidates = sorted(root.glob("*.app")) + sorted(root.glob("*/*.app"))
+                    for bundle in candidates:
+                        name = bundle.stem
+                        if name.lower() not in known:
+                            apps.append((name, str(bundle)))
+                            known.add(name.lower())
+                except OSError:
+                    continue
+        return apps
+
     def __init__(self, open_pulse, parent=None):
         super().__init__(parent)
         self.open_pulse = open_pulse
@@ -281,13 +323,12 @@ class LauncherDialog(QDialog):
         self.search.setPlaceholderText("Cerca un'applicazione…")
         layout.addWidget(self.search)
         self.items = QListWidget()
-        for label, command in self.APPS:
+        for label, command in self.available_apps():
             item = QListWidgetItem(label)
             item.setData(Qt.ItemDataRole.UserRole, command)
             self.items.addItem(item)
         layout.addWidget(self.items)
         self.search.textChanged.connect(self.filter_items)
-        self.items.itemDoubleClicked.connect(self.launch)
         self.items.itemActivated.connect(self.launch)
 
     def filter_items(self, text):
@@ -303,7 +344,10 @@ class LauncherDialog(QDialog):
             return
         try:
             if sys.platform == "darwin":
-                subprocess.Popen(["open", "-a", app])
+                if app.startswith("/"):
+                    subprocess.Popen(["open", app])
+                else:
+                    subprocess.Popen(["open", "-a", app])
             else:
                 subprocess.Popen([app])
             self.accept()

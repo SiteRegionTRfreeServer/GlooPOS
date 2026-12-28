@@ -5,9 +5,10 @@ A TRfree desktop shell for macOS, with TRfree Pulse integrated.
 ## Current implementation
 
 - Dark TRfree workspace with top panel, navigation sidebar, home screen and dock.
-- Application launcher for Finder, Safari, Terminal, System Preferences and Activity Monitor.
+- Searchable application launcher with discovery of installed apps in /Applications, /System/Applications and ~/Applications.
+- Optional macOS login startup installer and clean uninstall command.
 - TRfree Pulse embedded in the shell: live CPU, RAM, system-disk and network metrics.
-- Rolling metric sparklines and a read-only process viewer with name/PID filtering.
+- Rolling metric sparklines, read-only process viewer with name/PID filtering, and CSV telemetry export.
 - Configurable sampling interval and CPU/RAM alert thresholds.
 - Local JSON settings in the user's home directory.
 - No cloud connection, account, analytics or privileged process control.
@@ -34,6 +35,11 @@ Primary target: Intel MacBook Pro and macOS Monterey 12.7.x. PySide6 wheel avail
     python -m pip install --upgrade pip
     python -m pip install -r requirements.txt
     python trfree_desktop.py
+
+To install or remove automatic login startup:
+
+    python install_autostart.py
+    python install_autostart.py --uninstall
 
 The existing main.py remains the standalone TRfree Pulse application.
 

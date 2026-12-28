@@ -406,8 +406,7 @@ class DesktopWindow(QMainWindow):
         self.settings = load_settings()
         self.setWindowTitle(f"{APP_NAME} {APP_VERSION}")
         self.setMinimumSize(900, 620)
-        self.setWindowFlags(Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint |
-                            Qt.WindowType.WindowStaysOnBottomHint)
+        self.setWindowFlags(Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint)
         self.build()
         self.apply_theme()
         self.showMaximized()

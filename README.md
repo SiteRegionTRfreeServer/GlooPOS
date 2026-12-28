@@ -1,87 +1,51 @@
-# TRfree Pulse
+# TRfree Desktop
 
-**A lightweight, local-first desktop system monitor.**
+A TRfree desktop shell for macOS, with TRfree Pulse integrated.
 
-TRfree Pulse provides a live overview of CPU, memory, disk and network activity, a searchable process table, configurable sampling intervals, usage thresholds and CSV telemetry export.
+## Current implementation
 
-## Features
+- Dark TRfree workspace with top panel, navigation sidebar, home screen and dock.
+- Application launcher for Finder, Safari, Terminal, System Preferences and Activity Monitor.
+- TRfree Pulse embedded in the shell: live CPU, RAM, system-disk and network metrics.
+- Rolling metric sparklines and a read-only process viewer with name/PID filtering.
+- Configurable sampling interval and CPU/RAM alert thresholds.
+- Local JSON settings in the user's home directory.
+- No cloud connection, account, analytics or privileged process control.
 
-- Live CPU, RAM, system-volume and network telemetry.
-- Compact rolling sparklines for the last 90 samples.
-- Process inventory with name/PID filtering and CPU/memory sorting.
-- Configurable sampling interval (1, 2, 5 or 10 seconds).
-- High-usage threshold monitoring with a 60-second alert cooldown.
-- Export collected samples to CSV.
-- Settings stored locally in `~/.trfree-pulse/settings.json`.
-- Read-only process inspection: no process termination or privileged operations.
-- No account, telemetry upload, or cloud dependency.
+## macOS architecture note
+
+TRfree Desktop is a user-space shell, not a replacement for Aqua, Quartz, WindowServer, Finder or the macOS window manager. macOS does not provide third-party apps with a supported way to replace those system components. The shell launches installed applications through Launch Services. It does not own other applications' windows or replace the system menu bar. The frameless bottom-level workspace is experimental and may behave differently across macOS releases and display configurations.
+
+Primary target: Intel MacBook Pro and macOS Monterey 12.7.x. PySide6 wheel availability depends on the selected Python and Qt versions; if the newest release no longer supports the host macOS version, use a compatible pinned release.
 
 ## Requirements
 
+- macOS 12 or later (primary target Monterey)
 - Python 3.10+
 - PySide6
 - psutil
-- Windows 10/11, macOS or Linux (platform support depends on Qt availability).
 
 ## Install and run
 
-```bash
-python -m venv .venv
-```
+    git clone https://github.com/SiteRegionTRfreeServer/GlooPOS.git
+    cd GlooPOS
+    python3 -m venv .venv
+    source .venv/bin/activate
+    python -m pip install --upgrade pip
+    python -m pip install -r requirements.txt
+    python trfree_desktop.py
 
-Windows PowerShell:
+The existing main.py remains the standalone TRfree Pulse application.
 
-```powershell
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python main.py
-```
+## Keyboard shortcuts
 
-macOS / Linux:
+- Control + Space: open TRfree Launcher.
+- Escape: minimize the shell.
 
-```bash
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python main.py
-```
+## Privacy
 
-## Build a standalone executable
-
-Install PyInstaller:
-
-```bash
-python -m pip install pyinstaller
-pyinstaller --noconfirm --windowed --name TRfreePulse --collect-all PySide6 main.py
-```
-
-The build output is placed in `dist/TRfreePulse/`.
-
-## Data and privacy
-
-All sampling and process inspection happen locally. History is kept in memory and is cleared when the application exits. Settings are written to the user's home directory. CSV export happens only when explicitly requested.
-
-## Project structure
-
-```text
-GlooPOS/
-├── main.py
-├── requirements.txt
-├── README.md
-├── LICENSE
-└── .gitignore
-```
-
-## Roadmap
-
-- [ ] Optional tray icon and minimize-to-tray.
-- [ ] Per-process historical graphs.
-- [ ] JSON export and importable diagnostic bundles.
-- [ ] Unit tests for formatting and configuration.
-- [ ] Signed release builds.
+Metrics and process information are read locally. Settings are stored in ~/.trfree-desktop/settings.json. No telemetry is transmitted. Process inspection is read-only.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
-
----
-Made with care by **TRfree** · Technology without limits.
+MIT. Copyright (c) 2026 TRfree.
